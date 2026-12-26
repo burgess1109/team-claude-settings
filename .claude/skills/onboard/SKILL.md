@@ -7,8 +7,8 @@ allowed-tools: Read, Grep, Glob
 
 ## 目前待處理
 
-- 還有佔位符的檔案：!`grep -rlc "<[^>]*>" settings/ 2>/dev/null || echo "(無)"`
-- 佔位符總數：!`grep -ro "<[^>]*>" settings/ 2>/dev/null | wc -l | tr -d ' '`
+- 還有佔位符的檔案：!`grep -rlc --exclude-dir=scripts "<[^>]*>" settings/ 2>/dev/null || echo "(無)"`
+- 佔位符總數：!`grep -ro --exclude-dir=scripts "<[^>]*>" settings/ 2>/dev/null | wc -l | tr -d ' '`
 - 現有 skill：!`ls settings/.claude/skills/ 2>/dev/null || echo "(無)"`
 - 現有 rules：!`ls settings/.claude/rules/ 2>/dev/null || echo "(無)"`
 
@@ -82,6 +82,7 @@ session 都會載入，`rules/` 碰到對應檔案就載入。留著沒用的東
 - `mr-create`（GitLab／`glab`）與 `pr-create`（GitHub／`gh`）— 需要調整 git host、工作管理平台、通知平台。
   **團隊只用其中一個平台就把另一份刪掉**，不要兩份都留
 - `create-tag` — 需要確認版號規則（範本假設 semver patch +1）
+- `review-loop` — 沒有要填的內容，只問要不要保留。成員需要裝 `jq`，每次執行都有費用
 
 沒有對應流程就刪掉。**留著一個從沒被叫用的 skill，它的 description 仍然佔著 context**。
 

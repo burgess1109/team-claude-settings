@@ -22,7 +22,8 @@ team-claude-settings/
         └── skills/                    ← 叫用才載入
             ├── mr-create/SKILL.md     ← 只有人能叫（disable-model-invocation）
             ├── pr-create/SKILL.md     ← 同上，GitHub 版
-            └── create-tag/SKILL.md    ← 開放 AI 叫用，靠內部閘門防守
+            ├── create-tag/SKILL.md    ← 開放 AI 叫用，靠內部閘門防守
+            └── review-loop/           ← 只有人能叫；帶 scripts/ 與 references/
 ```
 
 `settings/` 底下就是三層**載入時機**不同的設定，詳見 [CLAUDE.md](CLAUDE.md)。
@@ -53,6 +54,7 @@ team-claude-settings/
 | `/mr-create` | 建立 GitLab Merge Request：確認分支、查工作單、預覽草稿、建立 MR，可選擇發審核通知到團隊頻道 | **只能打指令** |
 | `/pr-create` | 建立 GitHub Pull Request：流程同上，走 `gh` CLI | **只能打指令** |
 | `/create-tag` | 建立並推送 git tag：算下一個版號、列出將被包含的 commit、確認後才建立 | 打指令，或直接說「打個 tag」「建版」 |
+| `/review-loop` | 自動來回 code review：開獨立的唯讀 reviewer 審目前的修改，逐條修正、駁回或留給你決定，跑完指定輪數（預設 2）出報告。`--review-only` 只審不改。需要 `jq`；每輪都有費用。[專案設定與 reviewer 選擇](settings/.claude/skills/review-loop/references/project-setup.md) | **只能打指令** |
 
 「只能打指令」的那些設了 `disable-model-invocation`，用講的叫不動——這是為了不佔 context 的取捨，代價就是**你得先知道它存在**。所以這張表要維護。
 
@@ -114,6 +116,19 @@ function claude() {
 >
 > 包成 function 而不是 alias，是為了讓 `claude --resume`、`claude -p "..."` 這些帶參數的用法都能正常運作。
 
+#### 只裝指定的 skill
+
+不想全部載入時，**不要設上面的 function**，改成只把需要的 skill 連結到個人目錄：
+
+```bash
+mkdir -p ~/.claude/skills
+ln -s "<你的實際路徑>/settings/.claude/skills/review-loop" ~/.claude/skills/review-loop
+```
+
+- 團隊的 `CLAUDE.md` 與 `rules/` 不會載入，只有連結的 skill 生效
+- `~/.claude/skills/` 底下已經有同名的 skill 時，先處理掉舊的再連結
+- 更新一樣是 `git pull`；移除用 `rm ~/.claude/skills/review-loop`（結尾不要加 `/`）
+
 ### 4. 驗證
 
 在任一專案內啟動 `claude`：
@@ -121,7 +136,7 @@ function claude() {
 - `/context` → **Memory files** 底下應該看得到團隊的 `CLAUDE.md`
 - `/` 選單 → 應該看得到團隊的 skill
 
-看不到就是第 3 步沒生效。
+看不到就是第 3 步沒生效。只裝指定 skill 的話，只需要看 `/` 選單。
 
 ---
 
